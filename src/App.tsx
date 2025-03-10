@@ -10,6 +10,9 @@ import Members from "./pages/Members";
 import MemberDetail from "./pages/MemberDetail";
 import Transactions from "./pages/Transactions";
 import NotFound from "./pages/NotFound";
+import Payments from "./pages/Payments";
+import Notifications from "./pages/Notifications";
+import Service from "./pages/Service";
 
 // Create the query client as a constant
 const queryClient = new QueryClient();
@@ -18,23 +21,25 @@ const queryClient = new QueryClient();
 const App: React.FC = () => {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/committee" element={<Committee />} />
-            <Route path="/members" element={<Members />} />
-            <Route path="/members/:id" element={<MemberDetail />} />
-            <Route path="/transactions" element={<Transactions />} />
-           
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <TooltipProvider>
+      <Toaster />
+      <Sonner />
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Index />} />
+          <Route path="/committee" element={<Committee />} />
+          <Route path="/members" element={<Members />} />
+          <Route path="/members/:id" element={<MemberDetail />} />
+          <Route path="/transactions" element={<Transactions />} />
+          <Route path="/payments" element={<Payments/>} />
+         <Route path="/service" element={<Notifications />} />
+          {/* <Route path="/requests" element={<Requests />} />  */}
+          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </TooltipProvider>
+  </QueryClientProvider>
   );
 };
 

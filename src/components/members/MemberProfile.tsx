@@ -34,6 +34,7 @@ export const MemberProfile: React.FC<MemberProfileProps> = ({ memberId }) => {
     );
   }
 
+
   // Helper function to get badge variant based on status
   const getStatusVariant = (status: string) => {
     switch (status) {
