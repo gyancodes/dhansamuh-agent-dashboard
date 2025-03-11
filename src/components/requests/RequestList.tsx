@@ -10,12 +10,38 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table";
-import { CommitteeRequestType } from "@/types/request";
+import { CommitteeRequestType, UserKycDetails } from "@/types/request";
 import { Input } from "@/components/ui/input";
 import { Search, Mail, UserCheck, UserX } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { updateRequestStatus } from "@/api/requests";
 import { useToast } from "@/hooks/use-toast";
+import { UserDetailsDialog } from "./UserDetailsDialog";
+
+const mockUserKycDetails: Record<string, UserKycDetails> = {
+  "user-123": {
+    id: "user-123",
+    fullName: "Rahul Sharma",
+    email: "rahul.sharma@example.com",
+    phone: "+91 98765 43210",
+    kycStatus: "verified",
+    kycSubmissionDate: "2023-09-15T10:30:00Z",
+    kycVerificationDate: "2023-09-18T14:20:00Z",
+    documents: [
+      {
+        type: "Government ID",
+        status: "verified",
+        submissionDate: "2023-09-15T10:30:00Z"
+      },
+      {
+        type: "Proof of Address",
+        status: "verified",
+        submissionDate: "2023-09-15T10:30:00Z"
+      }
+    ]
+  },
+  // Add more mock users as needed
+};
 
 interface RequestListProps {
   requests: CommitteeRequestType[];
@@ -33,6 +59,8 @@ export const RequestList: React.FC<RequestListProps> = ({
   const [showDialog, setShowDialog] = useState(false);
   const [actionType, setActionType] = useState<"approved" | "rejected" | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [showUserDetails, setShowUserDetails] = useState(false);
+  const [selectedUserDetails, setSelectedUserDetails] = useState<UserKycDetails | null>(null);
   const { toast } = useToast();
 
   const filteredRequests = requests.filter(request => 
@@ -51,6 +79,20 @@ export const RequestList: React.FC<RequestListProps> = ({
         return <Badge variant="outline" className="bg-red-100 text-red-800">Rejected</Badge>;
       default:
         return null;
+    }
+  };
+
+  const handleUserNameClick = (userId: string) => {
+    const userDetails = mockUserKycDetails[userId];
+    if (userDetails) {
+      setSelectedUserDetails(userDetails);
+      setShowUserDetails(true);
+    } else {
+      toast({
+        title: "User Details Not Found",
+        description: "Could not load user details at this time.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -90,16 +132,7 @@ export const RequestList: React.FC<RequestListProps> = ({
   };
 
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        {[1, 2, 3].map(i => (
-          <div key={i} className="p-4 border rounded-lg animate-pulse">
-            <div className="h-6 bg-gray-200 rounded w-3/4 mb-2"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-          </div>
-        ))}
-      </div>
-    );
+    return null;
   }
 
   return (
@@ -129,6 +162,7 @@ export const RequestList: React.FC<RequestListProps> = ({
                   <TableHead>Committee</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>KYC Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -136,8 +170,13 @@ export const RequestList: React.FC<RequestListProps> = ({
                 {filteredRequests.map((request) => (
                   <TableRow key={request.id}>
                     <TableCell>
-                      <div className="font-medium">{request.userName}</div>
-                      <div className="text-sm text-muted-foreground">{request.userEmail}</div>
+                      <button
+                        onClick={() => handleUserNameClick(request.userId)}
+                        className="text-left hover:underline focus:outline-none focus:underline"
+                      >
+                        <div className="font-medium">{request.userName}</div>
+                        <div className="text-sm text-muted-foreground">{request.userEmail}</div>
+                      </button>
                     </TableCell>
                     <TableCell>{request.committeeName}</TableCell>
                     <TableCell>
@@ -149,6 +188,13 @@ export const RequestList: React.FC<RequestListProps> = ({
                       </div>
                     </TableCell>
                     <TableCell>{getStatusBadge(request.status)}</TableCell>
+                    <TableCell>
+                      {mockUserKycDetails[request.userId]?.kycStatus === "verified" ? (
+                        <Badge variant="outline" className="bg-green-100 text-green-800">Verified</Badge>
+                      ) : (
+                        <Badge variant="outline" className="bg-yellow-100 text-yellow-800">Pending</Badge>
+                      )}
+                    </TableCell>
                     <TableCell className="text-right">
                       {request.status === "pending" ? (
                         <div className="flex justify-end gap-2">
@@ -215,6 +261,12 @@ export const RequestList: React.FC<RequestListProps> = ({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <UserDetailsDialog
+        isOpen={showUserDetails}
+        onClose={() => setShowUserDetails(false)}
+        userDetails={selectedUserDetails}
+      />
     </>
   );
 };
