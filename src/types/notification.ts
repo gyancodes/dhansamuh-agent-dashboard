@@ -1,4 +1,4 @@
-export type NotificationType = "email" | "in-app" | "sms";
+export type NotificationType = "email" | "in-app" | "sms" | "push";
 
 export interface NotificationRecipient {
   id: string;
@@ -13,6 +13,10 @@ export interface NotificationTemplate {
   subject: string;
   content: string;
   type: NotificationType;
+  previewText?: string;
+  createdAt?: string;
+  lastUsed?: string;
+  category?: string;
 }
 
 export interface NotificationPayload {

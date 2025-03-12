@@ -13,6 +13,7 @@ import NotFound from "./pages/NotFound";
 import Payments from "./pages/Payments";
 import Notifications from "./pages/Notifications";
 import Service from "./pages/Service";
+import Requests from "./pages/Requests";
 
 // Create the query client as a constant
 const queryClient = new QueryClient();
@@ -33,7 +34,7 @@ const App: React.FC = () => {
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/payments" element={<Payments/>} />
          <Route path="/service" element={<Notifications />} />
-          {/* <Route path="/requests" element={<Requests />} />  */}
+          <Route path="/requests" element={<Requests />} /> 
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
