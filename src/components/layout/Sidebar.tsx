@@ -1,5 +1,4 @@
-
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { 
   LayoutDashboard, 
@@ -12,8 +11,18 @@ import {
   Bell, 
   User,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  LogOut 
 } from "lucide-react";
+import  supabase  from "@/lib/supabase"; // Assuming you have supabase client configured
+import { useNavigate } from "react-router-dom";
+import { useToast } from "@/hooks/use-toast";
+
+interface AgentDetails {
+  full_name: string;
+  email: string;
+  // avatar_url?: string;
+}
 
 interface SidebarProps {
   open: boolean;
@@ -21,6 +30,33 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar }) => {
+  const [userDetails, setUserDetails] = useState<AgentDetails | null>(null);
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchAgentDetails = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        
+        if (user) {
+          const { data, error } = await supabase
+            .from('agents')
+            .select('full_name, email') //avatar_url
+            .eq('agent_id', user.id)
+            .single();
+
+          if (error) throw error;
+          setUserDetails(data);
+        }
+      } catch (error) {
+        console.error('Error fetching agent details:', error);
+      }
+    };
+
+    fetchAgentDetails();
+  }, []);
+
   const navigationItems = [
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
     { name: "Committee", href: "/committee", icon: ListChecks },
@@ -30,8 +66,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar }) => {
     { name: "Service", href: "/service", icon: Headphones },
     { name: "Requests", href: "/requests", icon: UserPlus },
     { name: "Notifications", href: "/notifications", icon: Bell },
-    { name: "Profile", href: "/profile", icon: User },
+    { name: "Profile", href: "/profile", icon: User }
   ];
+
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+
+      toast({
+        title: "Logged out successfully",
+        description: "See you next time!",
+      });
+      navigate('/login');
+    } catch (error: any) {
+      toast({
+        title: "Logout failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
 
   return (
     <div 
@@ -84,12 +139,31 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar }) => {
       <div className="p-4 border-t border-sidebar-border">
         <div className={`flex items-center gap-3 ${open ? "" : "justify-center"}`}>
           <div className="w-8 h-8 rounded-full bg-sidebar-accent flex items-center justify-center">
-            <User size={18} className="text-sidebar-foreground/80" />
+            {userDetails?.avatar_url ? (
+              <img 
+                src={userDetails.avatar_url} 
+                alt={userDetails.full_name} 
+                className="w-8 h-8 rounded-full object-cover"
+              />
+            ) : (
+              <User size={18} className="text-sidebar-foreground/80" />
+            )}
           </div>
-          <div className={`transition-all duration-300 ${open ? "opacity-100" : "opacity-0 w-0 overflow-hidden"}`}>
-            <p className="text-sm font-medium text-sidebar-foreground">Admin User</p>
-            <p className="text-xs text-sidebar-foreground/70">admin@dhansamuh.com</p>
+          <div className={`flex-1 transition-all duration-300 ${open ? "opacity-100" : "opacity-0 w-0 overflow-hidden"}`}>
+            <p className="text-sm font-medium text-sidebar-foreground">
+              {userDetails?.full_name || 'Loading...'}
+            </p>
+            <p className="text-xs text-sidebar-foreground/70">
+              {userDetails?.email || 'Loading...'}
+            </p>
           </div>
+          <button
+            onClick={handleLogout}
+            className={`text-sidebar-foreground/70 hover:text-sidebar-foreground p-2 rounded-md hover:bg-sidebar-accent transition-colors ${!open && 'ml-auto'}`}
+            title="Logout"
+          >
+            <LogOut size={18} />
+          </button>
         </div>
       </div>
     </div>
