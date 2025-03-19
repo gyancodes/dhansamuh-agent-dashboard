@@ -1,132 +1,157 @@
-
-import React from "react";
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardFooter, 
-  CardHeader, 
-  CardTitle 
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Eye, Edit, Users, Calendar, IndianRupee } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import {
+  Eye,
+  Edit,
+  Users,
+  Calendar,
+  IndianRupee,
+  AlertCircle,
+} from "lucide-react";
+import supabase from "@/lib/supabase";
 
 type CommitteeStatus = "active" | "pending" | "all";
 
-interface CommitteeListProps {
-  status: CommitteeStatus;
+interface Committee {
+  id: string;
+  type: string;
+  committee_code: string;
+  name: string;
+  monthly_instalment: number;
+  late_fine: number;
+  loan_interest_rate: number;
+  commission: number;
+  total_members: number;
+  seat_left: number;
+  current_month: number;
+  auction_date: string;
+  start_date: string;
+  instalment_date: string;
 }
 
-// This would eventually come from Supabase
-const mockCommittees = [
-  { 
-    id: "1", 
-    name: "Diwali Savings", 
-    description: "A committee for saving money for Diwali celebrations",
-    members: 24, 
-    totalAmount: "₹2,40,000", 
-    duration: "12 months",
-    startDate: "Jan 12, 2023", 
-    status: "active",
-    image: "/placeholder.svg"
-  },
-  { 
-    id: "2", 
-    name: "Home Fund", 
-    description: "Save for home improvements and renovations",
-    members: 15, 
-    totalAmount: "₹5,25,000", 
-    duration: "24 months",
-    startDate: "Mar 5, 2023", 
-    status: "active",
-    image: "/placeholder.svg"
-  },
-  { 
-    id: "3", 
-    name: "Education Fund", 
-    description: "Save for children's education expenses",
-    members: 18, 
-    totalAmount: "₹1,80,000", 
-    duration: "36 months",
-    startDate: "Nov 20, 2022", 
-    status: "active",
-    image: "/placeholder.svg"
-  },
-  { 
-    id: "4", 
-    name: "Wedding Savings", 
-    description: "A committee to save for wedding expenses",
-    members: 12, 
-    totalAmount: "₹3,60,000", 
-    duration: "18 months",
-    startDate: "Feb 8, 2023", 
-    status: "pending",
-    image: "/placeholder.svg"
-  },
-  { 
-    id: "5", 
-    name: "Festival Fund", 
-    description: "Save for various festival celebrations throughout the year",
-    members: 30, 
-    totalAmount: "₹90,000", 
-    duration: "12 months",
-    startDate: "Apr 15, 2023", 
-    status: "pending",
-    image: "/placeholder.svg"
-  },
-];
+export const CommitteeList: React.FC<{ status: CommitteeStatus }> = ({
+  status,
+}) => {
+  const [committees, setCommittees] = useState<Committee[]>([]);
+  const [loading, setLoading] = useState(true);
 
-export const CommitteeList: React.FC<CommitteeListProps> = ({ status }) => {
-  const filteredCommittees = status === "all" 
-    ? mockCommittees 
-    : mockCommittees.filter(committee => committee.status === status);
+  useEffect(() => {
+    const fetchCommittees = async () => {
+      try {
+        const { data, error } = await supabase.from("committees").select("*");
+        if (error) throw error;
+        setCommittees(data || []);
+      } catch (error) {
+        console.error("Error fetching committees:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCommittees();
+  }, [status]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[300px]">
+        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+      </div>
+    );
+  }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {filteredCommittees.length === 0 ? (
-        <div className="col-span-full text-center py-12">
-          <p className="text-muted-foreground">No committees found</p>
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {committees.length === 0 ? (
+        <div className="col-span-full flex flex-col items-center justify-center min-h-[300px] bg-secondary dark:bg-secondary rounded-lg p-8">
+          <AlertCircle className="h-8 w-8 text-muted-foreground mb-2" />
+          <p className="text-muted-foreground text-sm">No committees found</p>
         </div>
       ) : (
-        filteredCommittees.map((committee) => (
-          <Card key={committee.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-            <CardHeader className="pb-3">
-              <div className="flex justify-between items-start">
-                <CardTitle className="text-lg">{committee.name}</CardTitle>
-                <Badge variant={committee.status === "active" ? "default" : "outline"}>
-                  {committee.status === "active" ? "Active" : "Pending"}
-                </Badge>
+        committees.map((committee) => (
+          <div 
+            key={committee.id} 
+            className="bg-card text-card-foreground rounded-xl border border-border overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200"
+          >
+            {/* Card Header */}
+            <div className="p-5 pb-3 border-b border-border flex justify-between items-start">
+              <div>
+                <h3 className="text-lg font-semibold">{committee.name}</h3>
+                <p className="text-sm text-muted-foreground">Code: {committee.committee_code}</p>
               </div>
-              <CardDescription className="line-clamp-2">{committee.description}</CardDescription>
-            </CardHeader>
-            <CardContent className="pb-4">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <Users size={16} className="text-muted-foreground" />
-                  <span>{committee.members} members</span>
+              <span className="px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-xs font-medium uppercase tracking-wide">
+                {committee.type}
+              </span>
+            </div>
+            
+            {/* Card Content */}
+            <div className="p-5 space-y-4">
+              {/* Monthly Amount */}
+              <div className="flex justify-between items-center p-3 bg-muted dark:bg-muted rounded-lg">
+                <div className="flex items-center gap-2">
+                  <IndianRupee className="h-4 w-4 text-primary" />
+                  <span className="text-foreground">Monthly Amount</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <IndianRupee size={16} className="text-muted-foreground" />
-                  <span>{committee.totalAmount}</span>
+                <span className="font-medium">₹{committee.monthly_instalment}</span>
+              </div>
+
+              {/* Members */}
+              <div className="flex justify-between items-center p-3 bg-muted dark:bg-muted rounded-lg">
+                <div className="flex items-center gap-2">
+                  <Users className="h-4 w-4 text-primary" />
+                  <span className="text-foreground">Members</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Calendar size={16} className="text-muted-foreground" />
-                  <span>{committee.duration}</span>
+                <div>
+                  <span className="font-medium">
+                    <span className="text-primary">{committee.total_members - committee.seat_left}</span>/{committee.total_members}
+                  </span>
+                  <span className="text-xs text-muted-foreground ml-1">({committee.seat_left} left)</span>
                 </div>
               </div>
-            </CardContent>
-            <CardFooter className="border-t pt-4 flex gap-2">
-              <Button variant="outline" size="sm" className="flex-1">
-                <Eye size={16} className="mr-2" />
-                View
-              </Button>
-              <Button variant="outline" size="sm" className="flex-1">
-                <Edit size={16} className="mr-2" />
-                Edit
-              </Button>
-            </CardFooter>
-          </Card>
+
+              {/* Details Grid */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-muted dark:bg-muted p-2 rounded-lg">
+                  <p className="text-xs text-muted-foreground">Interest Rate</p>
+                  <p className="font-medium">{committee.loan_interest_rate}%</p>
+                </div>
+                <div className="bg-muted dark:bg-muted p-2 rounded-lg">
+                  <p className="text-xs text-muted-foreground">Commission</p>
+                  <p className="font-medium">{committee.commission}%</p>
+                </div>
+                <div className="bg-muted dark:bg-muted p-2 rounded-lg">
+                  <p className="text-xs text-muted-foreground">Late Fine</p>
+                  <p className="font-medium">₹{committee.late_fine}</p>
+                </div>
+                <div className="bg-muted dark:bg-muted p-2 rounded-lg">
+                  <p className="text-xs text-muted-foreground">Current Month</p>
+                  <p className="font-medium">{committee.current_month}</p>
+                </div>
+              </div>
+
+              {/* Dates */}
+              <div className="space-y-2 mt-2">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="h-4 w-4 text-primary" />
+                  <span>Start: {new Date(committee.start_date).toLocaleDateString()}</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="h-4 w-4 text-primary" />
+                  <span>Auction: {new Date(committee.auction_date).toLocaleDateString()}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Card Footer */}
+            <div className="px-5 py-4 border-t border-border flex gap-3">
+              <button className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-lg transition-colors">
+                <Eye className="h-4 w-4" />
+                <span>View</span>
+              </button>
+              <button className="flex-1 flex items-center justify-center gap-1 px-3 py-2 border border-border hover:bg-accent text-foreground font-medium rounded-lg transition-colors">
+                <Edit className="h-4 w-4" />
+                <span>Edit</span>
+              </button>
+            </div>
+          </div>
         ))
       )}
     </div>

@@ -1,22 +1,25 @@
 import React, { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
-import { 
-  LayoutDashboard, 
-  ListChecks, 
-  Users, 
-  ArrowRightLeft, 
-  CreditCard, 
-  Headphones, 
-  UserPlus, 
-  Bell, 
+import {
+  LayoutDashboard,
+  ListChecks,
+  Users,
+  ArrowRightLeft,
+  CreditCard,
+  Headphones,
+  UserPlus,
+  Bell,
   User,
   ChevronLeft,
   ChevronRight,
-  LogOut 
+  LogOut,
 } from "lucide-react";
-import  supabase  from "@/lib/supabase"; // Assuming you have supabase client configured
+import supabase from "@/lib/supabase";
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { useTheme } from "@/contexts/ThemeContext";
+import { Moon, Sun } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 
 interface AgentDetails {
   full_name: string;
@@ -33,24 +36,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar }) => {
   const [userDetails, setUserDetails] = useState<AgentDetails | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { isDarkMode, toggleDarkMode } = useTheme();
 
   useEffect(() => {
     const fetchAgentDetails = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
         if (user) {
           const { data, error } = await supabase
-            .from('agents')
-            .select('full_name, email') //avatar_url
-            .eq('agent_id', user.id)
+            .from("agents")
+            .select("full_name, email")
+            .eq("agent_id", user.id)
             .single();
 
           if (error) throw error;
           setUserDetails(data);
         }
       } catch (error) {
-        console.error('Error fetching agent details:', error);
+        console.error("Error fetching agent details:", error);
       }
     };
 
@@ -66,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar }) => {
     { name: "Service", href: "/service", icon: Headphones },
     { name: "Requests", href: "/requests", icon: UserPlus },
     { name: "Notifications", href: "/notifications", icon: Bell },
-    { name: "Profile", href: "/profile", icon: User }
+    { name: "Profile", href: "/profile", icon: User },
   ];
 
   const handleLogout = async () => {
@@ -78,7 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar }) => {
         title: "Logged out successfully",
         description: "See you next time!",
       });
-      navigate('/login');
+      navigate("/login");
     } catch (error: any) {
       toast({
         title: "Logout failed",
@@ -89,21 +95,29 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar }) => {
   };
 
   return (
-    <div 
-      className={`fixed inset-y-0 left-0 z-20 flex flex-col bg-sidebar transition-all duration-300 ease-in-out shadow-sidebar ${
+    <aside
+      className={`${
         open ? "w-64" : "w-20"
-      }`}
+      } fixed left-0 top-0 h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300 ease-in-out z-50`}
     >
       <div className="flex items-center h-16 px-4 border-b border-sidebar-border">
-        <div className={`flex items-center gap-3 overflow-hidden ${open ? "" : "justify-center"}`}>
+        <div
+          className={`flex items-center gap-3 overflow-hidden ${
+            open ? "" : "justify-center"
+          }`}
+        >
           <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-semibold animate-pulse-soft">
             DS
           </div>
-          <span className={`text-sidebar-foreground font-semibold text-lg transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}>
+          <span
+            className={`text-sidebar-foreground font-semibold text-lg transition-opacity duration-300 ${
+              open ? "opacity-100" : "opacity-0"
+            }`}
+          >
             Dhansamuh
           </span>
         </div>
-        <button 
+        <button
           onClick={toggleSidebar}
           className="ml-auto text-sidebar-foreground/70 hover:text-sidebar-foreground p-1 rounded-md hover:bg-sidebar-accent transition-colors"
         >
@@ -119,11 +133,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar }) => {
               to={item.href}
               className={({ isActive }) => `
                 sidebar-item group
-                ${isActive ? 'active' : ''}
+                ${isActive ? "active" : ""}
               `}
             >
               <item.icon className="icon" />
-              <span className={`transition-all duration-300 ${open ? "opacity-100" : "opacity-0 w-0 h-0 absolute"}`}>
+              <span
+                className={`transition-all duration-300 ${
+                  open ? "opacity-100" : "opacity-0 w-0 h-0 absolute"
+                }`}
+              >
                 {item.name}
               </span>
               {!open && (
@@ -138,34 +156,50 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar }) => {
 
       <div className="p-4 border-t border-sidebar-border">
         <div className={`flex items-center gap-3 ${open ? "" : "justify-center"}`}>
-          <div className="w-8 h-8 rounded-full bg-sidebar-accent flex items-center justify-center">
+          <div className="min-w-[2rem] w-8 h-8 rounded-full bg-sidebar-accent flex items-center justify-center">
             {userDetails?.avatar_url ? (
-              <img 
-                src={userDetails.avatar_url} 
-                alt={userDetails.full_name} 
-                className="w-8 h-8 rounded-full object-cover"
+              <img
+                src={userDetails.avatar_url}
+                alt={userDetails.full_name}
+                className="w-full h-full rounded-full object-cover"
               />
             ) : (
               <User size={18} className="text-sidebar-foreground/80" />
             )}
           </div>
-          <div className={`flex-1 transition-all duration-300 ${open ? "opacity-100" : "opacity-0 w-0 overflow-hidden"}`}>
-            <p className="text-sm font-medium text-sidebar-foreground">
-              {userDetails?.full_name || 'Loading...'}
-            </p>
-            <p className="text-xs text-sidebar-foreground/70">
-              {userDetails?.email || 'Loading...'}
-            </p>
-          </div>
+          {open && (
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-sidebar-foreground truncate">
+                {userDetails?.full_name || "Loading..."}
+              </p>
+              <p className="text-xs text-sidebar-foreground/70 truncate">
+                {userDetails?.email || "Loading..."}
+              </p>
+            </div>
+          )}
           <button
             onClick={handleLogout}
-            className={`text-sidebar-foreground/70 hover:text-sidebar-foreground p-2 rounded-md hover:bg-sidebar-accent transition-colors ${!open && 'ml-auto'}`}
+            className="text-sidebar-foreground/70 hover:text-sidebar-foreground p-2 rounded-md hover:bg-sidebar-accent transition-colors flex-shrink-0"
             title="Logout"
           >
             <LogOut size={18} />
           </button>
         </div>
       </div>
-    </div>
+
+      <div className="absolute bottom-4 left-0 right-0 px-4">
+        <div className="flex items-center justify-between p-2 rounded-lg bg-sidebar-accent/10">
+          <div className="flex items-center gap-2">
+            {isDarkMode ? <Moon size={18} className="text-sidebar-foreground" /> : <Sun size={18} className="text-sidebar-foreground" />}
+            {open && <span className="text-sidebar-foreground">Dark Mode</span>}
+          </div>
+          <Switch
+            checked={isDarkMode}
+            onCheckedChange={toggleDarkMode}
+            className="data-[state=checked]:bg-primary"
+          />
+        </div>
+      </div>
+    </aside>
   );
 };
