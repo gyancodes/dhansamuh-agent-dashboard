@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,7 +14,7 @@ export const CommitteeDashboard = () => {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Committee Management</h1>
         {!isCreatingCommittee && (
-          <button 
+          <button
             onClick={() => setIsCreatingCommittee(true)}
             className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-colors"
           >
@@ -26,7 +25,7 @@ export const CommitteeDashboard = () => {
 
       {isCreatingCommittee ? (
         <div className="glass-card rounded-xl p-6 animate-fade-in shadow-card">
-          <CreateCommitteeForm 
+          <CreateCommitteeForm
             onCancel={() => setIsCreatingCommittee(false)}
             onSuccess={() => {
               setIsCreatingCommittee(false);
@@ -40,7 +39,7 @@ export const CommitteeDashboard = () => {
       ) : (
         <>
           <CommitteeStats />
-          
+
           <Tabs defaultValue="active" className="w-full">
             <TabsList className="mb-4">
               <TabsTrigger value="active">Active Committees</TabsTrigger>

@@ -31,14 +31,6 @@ import {
 } from "@/components/ui/select";
 import supabase from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { CurrencyInput } from "@/components/ui/currency-input";
-import { CalendarIcon } from "lucide-react";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { format } from "date-fns";
 import { Separator } from "@/components/ui/separator";
 
@@ -140,7 +132,7 @@ export const CreateCommitteeForm: React.FC<CreateCommitteeFormProps> = ({
       };
 
       const { data, error } = await supabase.rpc(
-        "create_committee1",
+        "create_committee",
         committeeData
       );
       if (error) {
@@ -154,10 +146,10 @@ export const CreateCommitteeForm: React.FC<CreateCommitteeFormProps> = ({
       });
 
       onSuccess();
-    } catch (error: any) {
+    } catch (error: Error | unknown) {
       toast({
         title: "Error",
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An unknown error occurred',
         variant: "destructive",
       });
     }

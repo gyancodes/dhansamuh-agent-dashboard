@@ -13,14 +13,14 @@ type CommitteeStatus = "active" | "pending" | "all";
 
 interface Committee {
   id: string;
-  type: string;
+  committee_type: string;
   committee_code: string;
-  name: string;
+  committee_name: string;
   monthly_instalment: number;
   late_fine: number;
   loan_interest_rate: number;
   commission: number;
-  total_members: number;
+  total_member: number;
   seat_left: number;
   current_month: number;
   auction_date: string;
@@ -69,86 +69,82 @@ export const CommitteeList: React.FC<{ status: CommitteeStatus }> = ({
         committees.map((committee) => (
           <div 
             key={committee.id} 
-            className="bg-card text-card-foreground rounded-xl border border-border overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200"
+            className="bg-card text-card-foreground rounded-lg border border-border p-4 hover:shadow-sm transition-shadow"
           >
-            {/* Card Header */}
-            <div className="p-5 pb-3 border-b border-border flex justify-between items-start">
+            <div className="flex justify-between items-start mb-4">
               <div>
-                <h3 className="text-lg font-semibold">{committee.name}</h3>
-                <p className="text-sm text-muted-foreground">Code: {committee.committee_code}</p>
+                <h3 className="font-medium">{committee.committee_name}</h3>
+                <p className="text-xs text-muted-foreground">{committee.committee_code}</p>
               </div>
-              <span className="px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-xs font-medium uppercase tracking-wide">
-                {committee.type}
+              <span className="text-xs bg-secondary/50 px-2 py-1 rounded">
+                {committee.committee_type}
               </span>
             </div>
-            
-            {/* Card Content */}
-            <div className="p-5 space-y-4">
-              {/* Monthly Amount */}
-              <div className="flex justify-between items-center p-3 bg-muted dark:bg-muted rounded-lg">
+
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
                   <IndianRupee className="h-4 w-4 text-primary" />
-                  <span className="text-foreground">Monthly Amount</span>
+                  <span>Monthly Instalment</span>
                 </div>
-                <span className="font-medium">₹{committee.monthly_instalment}</span>
+                <span>₹{committee.monthly_instalment}</span>
               </div>
 
-              {/* Members */}
-              <div className="flex justify-between items-center p-3 bg-muted dark:bg-muted rounded-lg">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-primary" />
+                  <span>Instalment Date</span>
+                </div>
+                <span>{new Date(committee.instalment_date).toLocaleDateString()}</span>
+              </div>
+
+              <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
                   <Users className="h-4 w-4 text-primary" />
-                  <span className="text-foreground">Members</span>
+                  <span>Members</span>
+                </div>
+                <span>{committee.total_member - committee.seat_left}/{committee.total_member}</span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <span className="text-muted-foreground">Interest</span>
+                  <p>{committee.loan_interest_rate}%</p>
                 </div>
                 <div>
-                  <span className="font-medium">
-                    <span className="text-primary">{committee.total_members - committee.seat_left}</span>/{committee.total_members}
-                  </span>
-                  <span className="text-xs text-muted-foreground ml-1">({committee.seat_left} left)</span>
+                  <span className="text-muted-foreground">Commission</span>
+                  <p>{committee.commission}%</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Late Fine</span>
+                  <p>₹{committee.late_fine}</p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">Month</span>
+                  <p>{committee.current_month}</p>
                 </div>
               </div>
 
-              {/* Details Grid */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-muted dark:bg-muted p-2 rounded-lg">
-                  <p className="text-xs text-muted-foreground">Interest Rate</p>
-                  <p className="font-medium">{committee.loan_interest_rate}%</p>
-                </div>
-                <div className="bg-muted dark:bg-muted p-2 rounded-lg">
-                  <p className="text-xs text-muted-foreground">Commission</p>
-                  <p className="font-medium">{committee.commission}%</p>
-                </div>
-                <div className="bg-muted dark:bg-muted p-2 rounded-lg">
-                  <p className="text-xs text-muted-foreground">Late Fine</p>
-                  <p className="font-medium">₹{committee.late_fine}</p>
-                </div>
-                <div className="bg-muted dark:bg-muted p-2 rounded-lg">
-                  <p className="text-xs text-muted-foreground">Current Month</p>
-                  <p className="font-medium">{committee.current_month}</p>
-                </div>
-              </div>
-
-              {/* Dates */}
-              <div className="space-y-2 mt-2">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Calendar className="h-4 w-4 text-primary" />
+              <div className="text-xs space-y-1">
+                <div className="flex items-center gap-1 text-muted-foreground">
+                  <Calendar className="h-3 w-3" />
                   <span>Start: {new Date(committee.start_date).toLocaleDateString()}</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Calendar className="h-4 w-4 text-primary" />
-                  <span>Auction: {new Date(committee.auction_date).toLocaleDateString()}</span>
+                <div className="flex items-center gap-1">
+                  <Calendar className="h-3 w-3 text-primary" />
+                  <span className="font-medium text-primary">Auction: {new Date(committee.auction_date).toLocaleDateString()}</span>
                 </div>
               </div>
             </div>
 
-            {/* Card Footer */}
-            <div className="px-5 py-4 border-t border-border flex gap-3">
-              <button className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-primary hover:bg-primary/90 text-primary-foreground font-medium rounded-lg transition-colors">
-                <Eye className="h-4 w-4" />
-                <span>View</span>
+            <div className="flex gap-2 mt-4">
+              <button className="flex-1 flex items-center justify-center gap-1 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary text-sm rounded transition-colors">
+                <Eye className="h-3 w-3" />
+                View
               </button>
-              <button className="flex-1 flex items-center justify-center gap-1 px-3 py-2 border border-border hover:bg-accent text-foreground font-medium rounded-lg transition-colors">
-                <Edit className="h-4 w-4" />
-                <span>Edit</span>
+              <button className="flex-1 flex items-center justify-center gap-1 py-1.5 bg-secondary/50 hover:bg-secondary text-sm rounded transition-colors">
+                <Edit className="h-3 w-3" />
+                Edit
               </button>
             </div>
           </div>
