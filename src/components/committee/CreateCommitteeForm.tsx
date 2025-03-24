@@ -33,6 +33,7 @@ import supabase from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { Separator } from "@/components/ui/separator";
+import { log } from "console";
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -119,7 +120,7 @@ export const CreateCommitteeForm: React.FC<CreateCommitteeFormProps> = ({
       // Prepare the data with explicit fields
       const committeeData = {
         name: values.name,
-        type: values.type.toLowerCase(),
+        type: values.type,
         agent_id: user.id,
         instalment: Number(values.instalment.replace(/[₹,]/g, "")),
         late_fine: Number(values.late_fine.replace(/[₹,]/g, "")),
@@ -136,9 +137,12 @@ export const CreateCommitteeForm: React.FC<CreateCommitteeFormProps> = ({
         committeeData
       );
       if (error) {
+        console.log(committeeData);
         console.error("Supabase RPC Error:", error);
         throw error;
+        
       }
+      
 
       toast({
         title: "Success",

@@ -1,8 +1,6 @@
-
 import React, { useState } from "react";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
-import { PageTransition } from "./PageTransition";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
 interface AppLayoutProps {
@@ -23,12 +21,14 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   return (
     <div className="flex min-h-screen w-full bg-background">
-      <Sidebar 
-        open={sidebarOpen} 
+      <Sidebar
+        open={sidebarOpen}
         toggleSidebar={toggleSidebar}
-        className={`${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
+        className={`${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+        }`}
       />
-      <div 
+      <div
         className={`
           flex-1 
           flex 
@@ -40,8 +40,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
           ${sidebarOpen ? "md:ml-64" : "md:ml-20"}
         `}
       >
-        <TopBar toggleSidebar={toggleSidebar} />
-        <main 
+        <TopBar toggleSidebar={toggleSidebar} onLogout={() => {}} />
+        <main
           className="
             flex-1 
             container 
@@ -53,7 +53,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             z-0
           "
         >
-          <PageTransition>{children}</PageTransition>
+          {children}
         </main>
       </div>
     </div>

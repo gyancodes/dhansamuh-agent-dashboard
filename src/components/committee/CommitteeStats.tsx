@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { ListChecks, Users, Calendar, TrendingUp, AlertCircle } from "lucide-react";
 import supabase from "@/lib/supabase";
@@ -24,59 +23,77 @@ export const CommitteeStats = () => {
     const fetchStats = async () => {
       try {
         // Get total committees
-        const { count: totalCommittees } = await supabase
+        const { data: committeesData, error: committeesError } = await supabase
           .from('committees')
-          .select('*', { count: 'exact' });
+          .select('*');
+        
+        if (committeesError) throw committeesError;
+        const totalCommittees = committeesData?.length || 0;
 
         // Get active members
-        const { count: activeMembers } = await supabase
-          .from('members')
-          .select('*', { count: 'exact' })
-          .eq('status', 'active');
+        const { data: membersData, error: membersError } = await supabase
+          .from('committee_members')
+          .select('*')
+          
+          // .eq('status', 'active');
+        
+        if (membersError) throw membersError;
+        const activeMembers = membersData?.length || 0;
 
         // Get pending requests
-        const { count: pendingRequests } = await supabase
-          .from('requests')
-          .select('*', { count: 'exact' })
-          .eq('status', 'pending');
+        const { data: requestsData, error: requestsError } = await supabase
+          .from('committee_join_requests')
+          .select('*')
+          .eq('join_status', 'pending');
+        
+        if (requestsError) throw requestsError;
+        const pendingRequests = requestsData?.length || 0;
 
-        // Calculate average duration (assuming you have start_date in committees table)
-        const { data: committees } = await supabase
+        // Calculate average duration
+        const { data: committees, error: durationError } = await supabase
           .from('committees')
-          .select('duration_months');
+          .select('total_month');
+        
+        if (durationError) throw durationError;
 
         let avgDuration = "0 months";
         if (committees && committees.length > 0) {
-          const total = committees.reduce((acc, curr) => acc + (curr.duration_months || 0), 0);
+          const total = committees.reduce((acc, curr) => acc + (curr.total_month || 0), 0);
           avgDuration = `${Math.round(total / committees.length)} months`;
         }
 
-        // Calculate growth rate (comparing current month with previous month)
+        // Calculate growth rate
         const currentDate = new Date();
         const firstDayCurrentMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
         const firstDayPreviousMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
 
-        const { count: currentMonthCount } = await supabase
+        const { data: currentMonthData, error: currentMonthError } = await supabase
           .from('committees')
-          .select('*', { count: 'exact' })
+          .select('*')
           .gte('created_at', firstDayCurrentMonth.toISOString());
+        
+        if (currentMonthError) throw currentMonthError;
+        const currentMonthCount = currentMonthData?.length || 0;
 
-        const { count: previousMonthCount } = await supabase
+        const { data: previousMonthData, error: previousMonthError } = await supabase
           .from('committees')
-          .select('*', { count: 'exact' })
+          .select('*')
           .gte('created_at', firstDayPreviousMonth.toISOString())
           .lt('created_at', firstDayCurrentMonth.toISOString());
+        
+        if (previousMonthError) throw previousMonthError;
+        const previousMonthCount = previousMonthData?.length || 0;
 
         const growthRate = previousMonthCount 
           ? `${(((currentMonthCount - previousMonthCount) / previousMonthCount) * 100).toFixed(1)}%`
           : "0%";
 
         setStats({
-          totalCommittees: totalCommittees || 0,
-          activeMembers: activeMembers || 0,
+          totalCommittees,
+          activeMembers,
           averageDuration: avgDuration,
           growthRate,
-          pendingRequests: pendingRequests || 0,
+          pendingRequests,
         });
 
       } catch (error) {
