@@ -16,7 +16,7 @@ import { Search, UserCheck, UserX } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { updateRequestStatus } from "@/api/requests";
 import { useToast } from "@/hooks/use-toast";
-import { UserDetailsDialog } from "./UserDetailsDialog";
+
 import supabase  from "@/lib/supabase";
 
 // TODO: Implement responded_at and responded_by functionality in the next feature update
@@ -102,7 +102,7 @@ export const RequestList: React.FC<RequestListProps> = ({
     return () => {
       subscription.unsubscribe();
     };
-  }, []);
+  }, [toast]);
 
   const filteredRequests = requestsData.filter(request => 
     request.users.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -123,34 +123,7 @@ export const RequestList: React.FC<RequestListProps> = ({
     }
   };
 
-  const handleUserNameClick = async (user_id: string) => {
-    try {
-      const { data: userDetails, error } = await supabase
-        .from('users')
-        .select('id, full_name, email, kyc_status, phone')
-        .eq('id', user_id)
-        .single();
-
-      if (error) throw error;
-      
-      if (userDetails) {
-        setSelectedUserDetails({
-          id: userDetails.id,
-          fullName: userDetails.full_name,
-          email: userDetails.email,
-          kycStatus: userDetails.kyc_status,
-          phone: userDetails.phone || ''
-        });
-        setShowUserDetails(true);
-      }
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: "Could not load user details at this time.",
-        variant: "destructive",
-      });
-    }
-  };
+ 
 
   const handleActionClick = (request: any, action: "approved" | "rejected") => {
     setSelectedRequest(request);
@@ -200,7 +173,7 @@ export const RequestList: React.FC<RequestListProps> = ({
     }
   };
 
-  const getActionButtons = (request: any) => {
+  const getActionButtons = (request: CommitteeRequestType) => {
     if (request.join_status === "pending") {
       return (
         <div className="flex justify-end gap-2">
@@ -286,13 +259,10 @@ export const RequestList: React.FC<RequestListProps> = ({
                 {filteredRequests.map((request) => (
                   <TableRow key={request.id}>
                     <TableCell>
-                      <button
-                        onClick={() => handleUserNameClick(request.user_id)}
-                        className="text-left hover:underline focus:outline-none focus:underline"
-                      >
+                      <div>
                         <div className="font-medium">{request.users.full_name}</div>
                         <div className="text-sm text-muted-foreground">{request.users.email}</div>
-                      </button>
+                      </div>
                     </TableCell>
                     <TableCell>{request.committee.committee_name}</TableCell>
                     <TableCell>
@@ -353,11 +323,6 @@ export const RequestList: React.FC<RequestListProps> = ({
         </DialogContent>
       </Dialog>
 
-      <UserDetailsDialog
-        isOpen={showUserDetails}
-        onClose={() => setShowUserDetails(false)}
-        userDetails={selectedUserDetails}
-      />
     </>
   );
 };

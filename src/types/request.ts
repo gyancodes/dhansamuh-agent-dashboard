@@ -1,25 +1,28 @@
 export type KycStatus = "verified" | "pending" | "unverified" | "rejected";
 
+export interface CommitteeRequestType {
+  id: string;
+  user_id: string;
+  committee_id: string;
+  join_status: string;
+  requested_at: string;
+  users: {
+    id: string;
+    full_name: string;
+    email: string;
+    kyc_status: string;
+  };
+  committee: {
+    id: string;
+    committee_name: string;
+  };
+}
+
 export interface UserKycDetails {
   id: string;
   fullName: string;
   email: string;
   phone: string;
   kycStatus: string;
-}
-
-export interface CommitteeRequestType {
-  id: string;
-  userId: string;
-  userName: string;
-  userEmail: string;
-  committeeId: string;
-  committeeName: string;
-  status: "pending" | "approved" | "rejected";
-  requestDate: string;
-  responseDate?: string;
-  message?: string;
-  reviewedBy?: string;
-  kycStatus?: KycStatus;
 }
 
