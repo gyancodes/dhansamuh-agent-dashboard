@@ -4,15 +4,8 @@ export interface UserKycDetails {
   id: string;
   fullName: string;
   email: string;
-  phone?: string;
-  kycStatus: KycStatus;
-  kycSubmissionDate?: string;
-  kycVerificationDate?: string;
-  documents?: {
-    type: string;
-    status: "verified" | "pending" | "rejected";
-    submissionDate: string;
-  }[];
+  phone: string;
+  kycStatus: string;
 }
 
 export interface CommitteeRequestType {
