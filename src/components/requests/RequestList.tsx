@@ -47,11 +47,12 @@ export const RequestList: React.FC<RequestListProps> = ({
       const { data: joinRequests, error } = await supabase
         .from('committee_join_requests')
         .select(`
-          id,
+         id,
           user_id,
           committee_id,
           join_status,
           requested_at,
+          request_id,
           users:user_id (
             id,
             full_name,
@@ -60,8 +61,10 @@ export const RequestList: React.FC<RequestListProps> = ({
           ),
           committee:committee_id (
             id,
-            committee_name
+            committee_name,
+            committee_code
           )
+
         `)
         .order('requested_at', { ascending: false });
 
@@ -136,7 +139,18 @@ export const RequestList: React.FC<RequestListProps> = ({
     
     setIsProcessing(true);
     try {
-      const { error } = await supabase
+      // First call the RPC function to handle committee membership
+      const { data: rpcData, error: rpcError } = await supabase.rpc('add_member_to_committee', {
+        code: selectedRequest.committee.committee_code,
+        user_id: selectedRequest.user_id,
+        req_id: selectedRequest.request_id,
+        status: actionType === "approved" ? "Approve" : "Reject"
+      });
+
+      if (rpcError) throw rpcError;
+
+      // Then update the request status
+      const { error: updateError } = await supabase
         .from('committee_join_requests')
         .update({ 
           join_status: actionType,
@@ -147,9 +161,8 @@ export const RequestList: React.FC<RequestListProps> = ({
         })
         .eq('id', selectedRequest.id);
 
-      if (error) throw error;
+      if (updateError) throw updateError;
       
-      // Update previous actions
       setPreviousActions(prev => ({
         ...prev,
         [selectedRequest.id]: actionType

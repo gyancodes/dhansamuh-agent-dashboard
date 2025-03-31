@@ -6,6 +6,7 @@ export interface CommitteeRequestType {
   committee_id: string;
   join_status: string;
   requested_at: string;
+  request_id: string;
   users: {
     id: string;
     full_name: string;
@@ -15,6 +16,7 @@ export interface CommitteeRequestType {
   committee: {
     id: string;
     committee_name: string;
+    committee_code: string;
   };
 }
 
