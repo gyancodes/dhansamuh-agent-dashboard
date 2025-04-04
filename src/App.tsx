@@ -19,6 +19,7 @@ import Service from "./pages/Service";
 import Requests from "./pages/Requests";
 import Profile from "./pages/Profile";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import CommitteeDetails from "@/pages/CommitteeDetails";
 
 const queryClient = new QueryClient();
 
@@ -113,6 +114,8 @@ const App: React.FC = () => {
                     </ProtectedRoute>
                   }
                 />
+                <Route path="/committees/:id" element={<CommitteeDetails />} />
+                <Route path="/committees/:id" element={<CommitteeDetails />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>

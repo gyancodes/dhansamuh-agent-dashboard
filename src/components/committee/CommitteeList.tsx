@@ -8,6 +8,8 @@ import {
   AlertCircle,
 } from "lucide-react";
 import supabase from "@/lib/supabase";
+import { CommitteeView } from "./CommitteeView";
+import { useNavigate } from "react-router-dom";
 
 type CommitteeStatus = "active" | "pending" | "all";
 
@@ -33,6 +35,9 @@ export const CommitteeList: React.FC<{ status: CommitteeStatus }> = ({
 }) => {
   const [committees, setCommittees] = useState<Committee[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedCommittee, setSelectedCommittee] = useState<Committee | null>(null);
+  const [isViewOpen, setIsViewOpen] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchCommittees = async () => {
@@ -60,96 +65,89 @@ export const CommitteeList: React.FC<{ status: CommitteeStatus }> = ({
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-      {committees.length === 0 ? (
-        <div className="col-span-full flex flex-col items-center justify-center min-h-[300px] bg-secondary dark:bg-secondary rounded-lg p-8">
-          <AlertCircle className="h-8 w-8 text-muted-foreground mb-2" />
-          <p className="text-muted-foreground text-sm">No committees found</p>
-        </div>
-      ) : (
-        committees.map((committee) => (
-          <div 
-            key={committee.id} 
-            className="bg-card text-card-foreground rounded-lg border border-border p-4 hover:shadow-sm transition-shadow"
-          >
-            <div className="flex justify-between items-start mb-4">
+      {committees.map((committee) => (
+        <div key={committee.id} className="bg-card text-card-foreground rounded-lg border border-border p-4 hover:shadow-sm transition-shadow">
+          <div className="flex justify-between items-start mb-4">
+            <div>
+              <h3 className="font-medium">{committee.committee_name}</h3>
+              <p className="text-xs text-muted-foreground">{committee.committee_code}</p>
+            </div>
+            <span className="text-xs bg-secondary/50 px-2 py-1 rounded">
+              {committee.committee_type}
+            </span>
+          </div>
+
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <IndianRupee className="h-4 w-4 text-primary" />
+                <span>Monthly Instalment</span>
+              </div>
+              <span>₹{committee.monthly_instalment}</span>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <Calendar className="h-4 w-4 text-primary" />
+                <span>Instalment Date</span>
+              </div>
+              <span>{new Date(committee.instalment_date).toLocaleDateString()}</span>
+            </div>
+
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-primary" />
+                <span>Members</span>
+              </div>
+              <span>{committee.total_member - committee.seat_left}/{committee.total_member}</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
-                <h3 className="font-medium">{committee.committee_name}</h3>
-                <p className="text-xs text-muted-foreground">{committee.committee_code}</p>
+                <span className="text-muted-foreground">Interest</span>
+                <p>{committee.loan_interest_rate}%</p>
               </div>
-              <span className="text-xs bg-secondary/50 px-2 py-1 rounded">
-                {committee.committee_type}
-              </span>
-            </div>
-
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-2">
-                  <IndianRupee className="h-4 w-4 text-primary" />
-                  <span>Monthly Instalment</span>
-                </div>
-                <span>₹{committee.monthly_instalment}</span>
+              <div>
+                <span className="text-muted-foreground">Commission</span>
+                <p>{committee.commission}%</p>
               </div>
-
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-primary" />
-                  <span>Instalment Date</span>
-                </div>
-                <span>{new Date(committee.instalment_date).toLocaleDateString()}</span>
+              <div>
+                <span className="text-muted-foreground">Late Fine</span>
+                <p>₹{committee.late_fine}</p>
               </div>
-
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-primary" />
-                  <span>Members</span>
-                </div>
-                <span>{committee.total_member - committee.seat_left}/{committee.total_member}</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div>
-                  <span className="text-muted-foreground">Interest</span>
-                  <p>{committee.loan_interest_rate}%</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Commission</span>
-                  <p>{committee.commission}%</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Late Fine</span>
-                  <p>₹{committee.late_fine}</p>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Month</span>
-                  <p>{committee.current_month}</p>
-                </div>
-              </div>
-
-              <div className="text-xs space-y-1">
-                <div className="flex items-center gap-1 text-muted-foreground">
-                  <Calendar className="h-3 w-3" />
-                  <span>Start: {new Date(committee.start_date).toLocaleDateString()}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Calendar className="h-3 w-3 text-primary" />
-                  <span className="font-medium text-primary">Auction: {new Date(committee.auction_date).toLocaleDateString()}</span>
-                </div>
+              <div>
+                <span className="text-muted-foreground">Month</span>
+                <p>{committee.current_month}</p>
               </div>
             </div>
 
-            <div className="flex gap-2 mt-4">
-              <button className="flex-1 flex items-center justify-center gap-1 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary text-sm rounded transition-colors">
-                <Eye className="h-3 w-3" />
-                View
-              </button>
-              <button className="flex-1 flex items-center justify-center gap-1 py-1.5 bg-secondary/50 hover:bg-secondary text-sm rounded transition-colors">
-                <Edit className="h-3 w-3" />
-                Edit
-              </button>
+            <div className="text-xs space-y-1">
+              <div className="flex items-center gap-1 text-muted-foreground">
+                <Calendar className="h-3 w-3" />
+                <span>Start: {new Date(committee.start_date).toLocaleDateString()}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Calendar className="h-3 w-3 text-primary" />
+                <span className="font-medium text-primary">Auction: {new Date(committee.auction_date).toLocaleDateString()}</span>
+              </div>
             </div>
           </div>
-        ))
-      )}
+
+          <div className="flex gap-2 mt-4">
+            <button 
+              className="flex-1 flex items-center justify-center gap-1 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary text-sm rounded transition-colors"
+              onClick={() => navigate(`/committees/${committee.id}`)}
+            >
+              <Eye className="h-3 w-3" />
+              View
+            </button>
+            <button className="flex-1 flex items-center justify-center gap-1 py-1.5 bg-secondary/50 hover:bg-secondary text-sm rounded transition-colors">
+              <Edit className="h-3 w-3" />
+              Edit
+            </button>
+          </div>
+        </div>
+      ))}
     </div>
   );
 };
