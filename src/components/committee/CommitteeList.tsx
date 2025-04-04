@@ -145,6 +145,16 @@ export const CommitteeList: React.FC<{ status: CommitteeStatus }> = ({
               <Edit className="h-3 w-3" />
               Edit
             </button>
+            <button 
+              className="flex-1 flex items-center justify-center gap-1 py-1.5 bg-green-500/10 hover:bg-green-500/20 text-green-600 text-sm rounded transition-colors"
+              onClick={() => {
+                // Add auction start logic here
+                console.log('Start auction for committee:', committee.id);
+              }}
+            >
+              <Calendar className="h-3 w-3" />
+              Auction
+            </button>
           </div>
         </div>
       ))}
