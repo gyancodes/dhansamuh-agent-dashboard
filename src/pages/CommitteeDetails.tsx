@@ -69,7 +69,7 @@ const CommitteeDetails = () => {
         setLoading(false);
         
         if (data) {
-          fetchMembers(data.id);
+          fetchMembers(data.committee_id);
         }
       } catch (error) {
         console.error('Error fetching committee:', error);
@@ -85,6 +85,7 @@ const CommitteeDetails = () => {
   const fetchMembers = async (committeeId: string) => {
     setMembersLoading(true);
     try {
+      console.log(committeeId)
       const { data, error } = await supabase
         .from('committee_members')
         .select(`
