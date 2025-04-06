@@ -1,6 +1,5 @@
 
-import React from "react";
-import { useQuery } from "@tanstack/react-query";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,14 +7,67 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Search, Filter, UserPlus, Eye } from "lucide-react";
-import { fetchMembers } from "@/api/members";
+import supabase from "@/lib/supabase";
+import { RealtimeChannel } from '@supabase/supabase-js';
+
+interface Member {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  status: string;
+  join_date: string;
+}
 
 const Members: React.FC = () => {
   const navigate = useNavigate();
-  const { data: members, isLoading } = useQuery({
-    queryKey: ["members"],
-    queryFn: fetchMembers
-  });
+  const [members, setMembers] = useState<Member[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const memberSubscription = useRef<RealtimeChannel | null>(null);
+
+  const fetchMembers = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('users')
+        .select('*')
+        .order('first_name');
+      
+      if (error) throw error;
+      setMembers(data || []);
+    } catch (error) {
+      console.error('Error fetching members:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // Initial fetch
+    fetchMembers();
+
+    // Set up realtime subscription
+    memberSubscription.current = supabase
+      .channel('members_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'users'
+        },
+        () => {
+          fetchMembers();
+        }
+      )
+      .subscribe();
+
+    // Cleanup subscription
+    return () => {
+      if (memberSubscription.current) {
+        supabase.removeChannel(memberSubscription.current);
+      }
+    };
+  }, []);
 
   // Helper function to get badge variant based on status
   const getStatusVariant = (status: string) => {
@@ -84,16 +136,16 @@ const Members: React.FC = () => {
                           key={member.id}
                           className="border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted"
                         >
-                          <td className="p-4 align-middle">{member.firstName} {member.lastName}</td>
+                          <td className="p-4 align-middle">{member.first_name} {member.last_name}</td>
                           <td className="p-4 align-middle">{member.email}</td>
                           <td className="p-4 align-middle">
-                            <Badge 
-                              variant={getStatusVariant(member.status)}
-                            >
+                            <Badge variant={getStatusVariant(member.status)}>
                               {member.status}
                             </Badge>
                           </td>
-                          <td className="p-4 align-middle">{new Date(member.joinDate).toLocaleDateString()}</td>
+                          <td className="p-4 align-middle">
+                            {new Date(member.join_date).toLocaleDateString()}
+                          </td>
                           <td className="p-4 align-middle">
                             <Button
                               variant="ghost"
