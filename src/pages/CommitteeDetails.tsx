@@ -103,6 +103,8 @@ const CommitteeDetails = () => {
     }
   }, [id]);
 
+  
+
   const fetchMembers = async (committeeId: string) => {
     setMembersLoading(true);
     try {
@@ -184,7 +186,7 @@ const CommitteeDetails = () => {
         .rpc('create_auction', {
           base: Number(auctionData.base),
           c_id: selectedCommittee.committee_id,
-          type: auctionData.type,
+          type: selectedCommittee.committee_type,
           month: selectedCommittee.current_month,
           timer: Number(auctionData.timer),
           start: timeString // Send as ISO timestamp
@@ -271,14 +273,19 @@ const CommitteeDetails = () => {
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="type">Auction Type</Label>
-                    <Select>
+                    <Select
+                      value={selectedCommittee?.committee_type || ''}
+                      disabled
+                    >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select type" />
+                        <SelectValue>
+                          {selectedCommittee?.committee_type || 'Loading...'}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="auction">Auction</SelectItem>
-                        <SelectItem value="lottery">Lottery</SelectItem>
-                        <SelectItem value="samiti">Samiti</SelectItem>
+                        <SelectItem value={selectedCommittee?.committee_type || ''}>
+                          {selectedCommittee?.committee_type || 'Loading...'}
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
