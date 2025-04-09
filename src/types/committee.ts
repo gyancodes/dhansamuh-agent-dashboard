@@ -1,5 +1,6 @@
 export interface Committee {
-  id: string;
+  id:string
+  committee_id: string;
   committee_type: string;
   committee_code: string;
   committee_name: string;

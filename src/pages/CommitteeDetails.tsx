@@ -31,6 +31,15 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Play } from "lucide-react";
 import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface CommitteeMember {
   id: string;
@@ -50,6 +59,18 @@ const CommitteeDetails = () => {
   const [loading, setLoading] = useState(true);
   const [members, setMembers] = useState<CommitteeMember[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
+  const [auctionData, setAuctionData] = useState<{
+    base: string;
+    type: string;
+    timer: string;
+    start: string;
+  }>({
+    base: '',
+    type: '',
+    timer: '',
+    start: '',
+  });
+  
   const memberSubscription = useRef<RealtimeChannel | null>(null);
   const navigate = useNavigate();
   const { id } = useParams();
@@ -144,25 +165,38 @@ const CommitteeDetails = () => {
     );
   }
 
-  // Add this function near other state declarations
-  const handleStartAuction = async () => {
+  const handleInputChange = (field: string, value: string) => {
+    setAuctionData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleCreateAuction = async () => {
     if (!selectedCommittee) return;
     
     try {
-      const { error } = await supabase
-        .from('committees')
-        .update({ 
-          status: 'auction_in_progress',
-          current_month: selectedCommittee.current_month + 1
-        })
-        .eq('id', selectedCommittee.id);
+      // Create a timestamp for today with the selected time
+      const [hours, minutes] = auctionData.start.split(':');
+      const timeString = `${hours}:${minutes}:00`;
 
+      const { data, error } = await supabase
+        .rpc('create_auction', {
+          base: Number(auctionData.base),
+          c_id: selectedCommittee.committee_id,
+          type: auctionData.type,
+          month: selectedCommittee.current_month,
+          timer: Number(auctionData.timer),
+          start: timeString // Send as ISO timestamp
+        });
+  
       if (error) throw error;
-      toast.success('Auction started successfully');
+      
+      toast.success('Auction created successfully');
       navigate(`/committees/${selectedCommittee.id}`);
     } catch (error) {
-      console.error('Error starting auction:', error);
-      toast.error('Failed to start auction');
+      console.error('Error creating auction:', error);
+      toast.error('Failed to create auction');
     }
   };
 
@@ -211,13 +245,71 @@ const CommitteeDetails = () => {
           </div>
           
           {selectedCommittee && (
-            <Button 
-              onClick={handleStartAuction}
-              className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-2"
-            >
-              <Play className="h-4 w-4" />
-              Start Auction
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button 
+                  className="bg-green-600 hover:bg-green-700 text-white flex items-center gap-2"
+                >
+                  <Play className="h-4 w-4" />
+                  Create Auction
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Create New Auction</DialogTitle>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="base">Base Amount</Label>
+                    <Input
+                      id="base"
+                      type="number"
+                      value={auctionData.base}
+                      onChange={(e) => handleInputChange('base', e.target.value)}
+                      placeholder="Enter base amount"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="type">Auction Type</Label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="auction">Auction</SelectItem>
+                        <SelectItem value="lottery">Lottery</SelectItem>
+                        <SelectItem value="samiti">Samiti</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="timer">Timer (seconds)</Label>
+                    <Input
+                      id="timer"
+                      type="number"
+                      value={auctionData.timer}
+                      onChange={(e) => handleInputChange('timer', e.target.value)}
+                      placeholder="Enter auction duration"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="start">Start Time</Label>
+                    <Input
+                      id="start"
+                      type="time"
+                      value={auctionData.start}
+                      onChange={(e) => handleInputChange('start', e.target.value)}
+                    />
+                  </div>
+                  <Button 
+                    onClick={handleCreateAuction}
+                    className="w-full"
+                  >
+                    Create Auction
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           )}
         </div>
 
