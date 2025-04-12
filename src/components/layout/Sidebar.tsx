@@ -68,7 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar, className
     { name: "Committee", href: "/committee", icon: ListChecks },
     { name: "Members", href: "/members", icon: Users },
     { name: "Transactions", href: "/transactions", icon: ArrowRightLeft },
-    { name: "Payments", href: "/payments", icon: CreditCard },
+    // { name: "Payments", href: "/payments", icon: CreditCard },
     { name: "Service", href: "/service", icon: Headphones },
     { name: "Requests", href: "/requests", icon: UserPlus },
     { name: "Notifications", href: "/notifications", icon: Bell },

@@ -1,11 +1,9 @@
-
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { fetchPayments } from "@/api/payments";
 import { Search, Filter, Download, Plus } from "lucide-react";
@@ -38,28 +36,25 @@ interface NewPaymentFormValues {
   memberId: string;
   committeeId: string;
   amount: string;
-  type: "Withdrawal" | "Deposit" | "Refund";
+  type: "Withdrawal";
   notes?: string;
 }
 
 const Payments: React.FC = () => {
-  const [paymentType, setPaymentType] = useState<string>("all");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isNewPaymentOpen, setIsNewPaymentOpen] = useState(false);
   
   const queryClient = useQueryClient();
   
   const { data: payments, isLoading } = useQuery({
-    queryKey: ["payments", paymentType],
-    queryFn: () => fetchPayments(paymentType),
+    queryKey: ["payments", "withdrawal"],
+    queryFn: () => fetchPayments("withdrawal"),
   });
 
-  // Mock mutation for updating payment status
   const updatePaymentStatus = async (
     paymentId: string, 
     newStatus: "Approved" | "Rejected"
   ): Promise<PaymentType> => {
-    // In a real app, this would be an API call
     await new Promise(resolve => setTimeout(resolve, 1000));
     
     const updatedPayments = payments?.map(payment => {
@@ -74,7 +69,7 @@ const Payments: React.FC = () => {
     });
     
     if (updatedPayments) {
-      queryClient.setQueryData(["payments", paymentType], updatedPayments);
+      queryClient.setQueryData(["payments", "withdrawal"], updatedPayments);
     }
     
     const updatedPayment = updatedPayments?.find(p => p.id === paymentId);
@@ -97,14 +92,12 @@ const Payments: React.FC = () => {
     statusMutation.mutate({ paymentId, newStatus });
   };
 
-  // Filter payments based on search term
   const filteredPayments = payments?.filter(payment => 
     payment.memberName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     payment.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
     payment.committeeName.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // New payment form
   const form = useForm<NewPaymentFormValues>({
     defaultValues: {
       memberId: "",
@@ -116,9 +109,8 @@ const Payments: React.FC = () => {
   });
 
   const handleCreatePayment = (values: NewPaymentFormValues) => {
-    // In a real app, this would be an API call
-    console.log("Creating payment:", values);
-    toast.success("Payment request created successfully");
+    console.log("Creating withdrawal:", values);
+    toast.success("Withdrawal request created successfully");
     setIsNewPaymentOpen(false);
     form.reset();
   };
@@ -127,7 +119,7 @@ const Payments: React.FC = () => {
     <AppLayout>
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <h1 className="text-3xl font-bold">Payments</h1>
+          <h1 className="text-3xl font-bold">Withdrawals</h1>
           <div className="flex gap-2">
             <Button variant="outline" className="flex items-center gap-2">
               <Download size={16} />
@@ -135,7 +127,7 @@ const Payments: React.FC = () => {
             </Button>
             <Button className="flex items-center gap-2" onClick={() => setIsNewPaymentOpen(true)}>
               <Plus size={16} />
-              New Request
+              New Withdrawal
             </Button>
           </div>
         </div>
@@ -144,24 +136,15 @@ const Payments: React.FC = () => {
 
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle>Payment Requests</CardTitle>
+            <CardTitle>Withdrawal Requests</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col md:flex-row justify-between gap-4 mb-6">
-              <Tabs defaultValue="all" className="w-full max-w-md" onValueChange={setPaymentType}>
-                <TabsList>
-                  <TabsTrigger value="all">All</TabsTrigger>
-                  <TabsTrigger value="withdrawal">Withdrawals</TabsTrigger>
-                  <TabsTrigger value="deposit">Deposits</TabsTrigger>
-                  <TabsTrigger value="refund">Refunds</TabsTrigger>
-                </TabsList>
-              </Tabs>
-              
               <div className="flex gap-2">
                 <div className="relative flex-1 min-w-[200px]">
                   <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input 
-                    placeholder="Search payments..." 
+                    placeholder="Search withdrawals..." 
                     className="pl-9" 
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -185,41 +168,17 @@ const Payments: React.FC = () => {
         </Card>
       </div>
 
-      {/* New Payment Request Dialog */}
       <Dialog open={isNewPaymentOpen} onOpenChange={setIsNewPaymentOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>Create New Payment Request</DialogTitle>
+            <DialogTitle>Create New Withdrawal Request</DialogTitle>
             <DialogDescription>
-              Fill in the details to create a new payment request.
+              Fill in the details to create a new withdrawal request.
             </DialogDescription>
           </DialogHeader>
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleCreatePayment)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Request Type</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select type" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Withdrawal">Withdrawal</SelectItem>
-                        <SelectItem value="Deposit">Deposit</SelectItem>
-                        <SelectItem value="Refund">Refund</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
               <FormField
                 control={form.control}
                 name="memberId"
@@ -276,7 +235,7 @@ const Payments: React.FC = () => {
                       <Input placeholder="10,000" {...field} />
                     </FormControl>
                     <FormDescription>
-                      Enter the amount in rupees
+                      Enter the withdrawal amount in rupees
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -305,7 +264,7 @@ const Payments: React.FC = () => {
                 <Button variant="outline" type="button" onClick={() => setIsNewPaymentOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit">Create Request</Button>
+                <Button type="submit">Create Withdrawal</Button>
               </DialogFooter>
             </form>
           </Form>

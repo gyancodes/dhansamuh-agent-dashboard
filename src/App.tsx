@@ -14,7 +14,7 @@ import Members from "./pages/Members";
 import MemberDetail from "./pages/MemberDetail";
 import Transactions from "./pages/Transactions";
 import NotFound from "./pages/NotFound";
-import Payments from "./pages/Payments";
+// import Payments from "./pages/Payments";
 import Notifications from "./pages/Notifications";
 import Service from "./pages/Service";
 import Requests from "./pages/Requests";
@@ -76,14 +76,14 @@ const App: React.FC = () => {
                     </ProtectedRoute>
                   }
                 />
-                <Route
+                {/* <Route
                   path="/payments"
                   element={
                     <ProtectedRoute>
                       <Payments />
                     </ProtectedRoute>
                   }
-                />
+                /> */}
                 <Route
                   path="/service"
                   element={
