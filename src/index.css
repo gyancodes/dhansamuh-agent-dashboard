@@ -126,15 +126,21 @@
   }
 
   .sidebar-item {
-    @apply relative flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-foreground/80 hover:text-sidebar-foreground transition-all duration-200;
-  }
-
-  .sidebar-item.active {
-    @apply text-sidebar-foreground bg-sidebar-accent;
-  }
-
-  .sidebar-item .icon {
-    @apply w-5 h-5;
+    @apply relative flex items-center gap-3 px-3 py-2.5 rounded-md text-sidebar-foreground/80 
+      hover:text-sidebar-foreground transition-all duration-200 hover:bg-sidebar-accent/50;
+    }
+    
+    .sidebar-item.active {
+      @apply text-sidebar-foreground bg-sidebar-accent;
+    }
+    
+    .sidebar-item .icon {
+      @apply w-5 h-5 transition-transform duration-200;
+    }
+    
+    .sidebar-item:hover .icon {
+      @apply transform scale-110;
+    }
   }
 
   .page-appear {
@@ -151,4 +157,4 @@
       transform: translateY(0);
     }
   }
-}
+/* Remove the extra closing brace as it's not needed here */
