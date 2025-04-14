@@ -11,38 +11,38 @@ import supabase from "@/lib/supabase";
 import { CommitteeView } from "./CommitteeView";
 import { useNavigate } from "react-router-dom";
 
-type CommitteeStatus = "active" | "pending" | "all";
+type CommitteeType = "Auction" | "Lottery" | "Samiti";
 
-interface Committee {
-  id: string;
-  committee_type: string;
-  committee_code: string;
-  committee_name: string;
-  monthly_instalment: number;
-  late_fine: number;
-  loan_interest_rate: number;
-  commission: number;
-  total_member: number;
-  seat_left: number;
-  current_month: number;
-  auction_date: string;
-  start_date: string;
-  instalment_date: string;
-}
+export const CommitteeList: React.FC<{ type: CommitteeType }> = ({ type }) => {
+  interface Committee {
+    id: string;
+    committee_name: string;
+    committee_code: string;
+    committee_type: CommitteeType;
+    monthly_instalment: number;
+    instalment_date: string;
+    total_member: number;
+    seat_left: number;
+    loan_interest_rate: number;
+    commission: number;
+    late_fine: number;
+    current_month: number;
+    start_date: string;
+    auction_date: string;
+  }
 
-export const CommitteeList: React.FC<{ status: CommitteeStatus }> = ({
-  status,
-}) => {
   const [committees, setCommittees] = useState<Committee[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCommittee, setSelectedCommittee] = useState<Committee | null>(null);
-  const [isViewOpen, setIsViewOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
     const fetchCommittees = async () => {
       try {
-        const { data, error } = await supabase.from("committees").select("*");
+        const { data, error } = await supabase
+          .from("committees")
+          .select("*")
+          .eq("committee_type", type);
+        
         if (error) throw error;
         setCommittees(data || []);
       } catch (error) {
@@ -53,7 +53,7 @@ export const CommitteeList: React.FC<{ status: CommitteeStatus }> = ({
     };
 
     fetchCommittees();
-  }, [status]);
+  }, [type]);
 
   if (loading) {
     return (

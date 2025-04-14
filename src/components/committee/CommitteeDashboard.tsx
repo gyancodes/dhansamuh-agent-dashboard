@@ -4,27 +4,28 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CommitteeList } from "./CommitteeList";
 import { CreateCommitteeForm } from "./CreateCommitteeForm";
 import { CommitteeStats } from "./CommitteeStats";
+import { Button } from "@/components/ui/button";
 
 export const CommitteeDashboard = () => {
   const { toast } = useToast();
   const [isCreatingCommittee, setIsCreatingCommittee] = useState(false);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Committee Management</h1>
+    <div className="space-y-4 sm:space-y-6 p-2 sm:p-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <h1 className="text-xl sm:text-2xl font-bold">Committee Management</h1>
         {!isCreatingCommittee && (
-          <button
+          <Button
             onClick={() => setIsCreatingCommittee(true)}
-            className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition-colors"
+            className="w-full sm:w-auto"
           >
             + Create Committee
-          </button>
+          </Button>
         )}
       </div>
 
       {isCreatingCommittee ? (
-        <div className="glass-card rounded-xl p-6 animate-fade-in shadow-card">
+        <div className="bg-card rounded-lg p-4 sm:p-6 shadow-sm">
           <CreateCommitteeForm
             onCancel={() => setIsCreatingCommittee(false)}
             onSuccess={() => {
@@ -40,20 +41,20 @@ export const CommitteeDashboard = () => {
         <>
           <CommitteeStats />
 
-          <Tabs defaultValue="active" className="w-full">
-            <TabsList className="mb-4">
-              <TabsTrigger value="active">Active Committees</TabsTrigger>
-              <TabsTrigger value="pending">Pending Committees</TabsTrigger>
-              <TabsTrigger value="all">All Committees</TabsTrigger>
+          <Tabs defaultValue="Auction" className="w-full">
+            <TabsList className="mb-4 flex flex-wrap gap-2">
+              <TabsTrigger value="Auction" className="flex-grow">Auction</TabsTrigger>
+              <TabsTrigger value="Lottery" className="flex-grow">Lottery</TabsTrigger>
+              <TabsTrigger value="Samiti" className="flex-grow">Samiti</TabsTrigger>
             </TabsList>
-            <TabsContent value="active">
-              <CommitteeList status="active" />
+            <TabsContent value="Auction">
+              <CommitteeList type="Auction" />
             </TabsContent>
-            <TabsContent value="pending">
-              <CommitteeList status="pending" />
+            <TabsContent value="Lottery">
+              <CommitteeList type="Lottery" />
             </TabsContent>
-            <TabsContent value="all">
-              <CommitteeList status="all" />
+            <TabsContent value="Samiti">
+              <CommitteeList type="Samiti" />
             </TabsContent>
           </Tabs>
         </>
