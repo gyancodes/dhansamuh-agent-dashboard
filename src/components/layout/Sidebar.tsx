@@ -11,6 +11,9 @@ import {
   User,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
+  TicketCheck,
+  UserCircle,
 } from "lucide-react";
 import supabase from "@/lib/supabase";
 import { useNavigate } from "react-router-dom";
@@ -62,20 +65,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar, className
 
   const navigationItems = [
     { name: "Dashboard", href: "/", icon: LayoutDashboard },
-    { name: "Committee", href: "/committee", icon: ListChecks },
+    { name: "Committee", href: "/committee", icon: ClipboardList },
     { name: "Members", href: "/members", icon: Users },
     { name: "Transactions", href: "/transactions", icon: ArrowRightLeft },
-    { name: "Service", href: "/service", icon: Headphones },
+    { name: "Tickets", href: "/service", icon: TicketCheck },
     { name: "Requests", href: "/requests", icon: UserPlus },
     { name: "Notifications", href: "/notifications", icon: Bell },
-    { name: "Profile", href: "/profile", icon: User },
+    { name: "Profile", href: "/profile", icon: UserCircle },
   ];
 
   return (
     <>
       {open && (
         <div 
-          className="fixed inset-0 bg-black/50 z-40 md:hidden" 
+          className="fixed inset-0 bg-black/30 z-40 md:hidden" 
           onClick={toggleSidebar}
         />
       )}
@@ -91,27 +94,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar, className
       >
         <div className="flex items-center justify-between h-16 px-3 border-b border-sidebar-border">
           <div className={cn("flex items-center gap-3", !open && "justify-center w-full")}>
-            <div className="min-w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-semibold">
+            <div className="min-w-8 h-8 rounded-md bg-sidebar-primary/90 flex items-center justify-center text-sidebar-primary-foreground font-medium">
               DS
             </div>
             {open && (
-              <span className="text-sidebar-foreground font-semibold text-lg truncate">
+              <span className="text-sidebar-foreground font-medium text-base truncate">
                 Dhansamuh
               </span>
             )}
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-sidebar-foreground/80 hover:text-sidebar-foreground"
-            onClick={toggleSidebar}
-          >
-            {open ? (
-              <ChevronLeft className="h-4 w-4" />
-            ) : (
-              <ChevronRight className="h-4 w-4" />
-            )}
-          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden py-4">
@@ -138,6 +129,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, toggleSidebar, className
               </NavLink>
             ))}
           </nav>
+        </div>
+        
+        <div className="mt-auto border-t border-sidebar-border p-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full text-sidebar-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent/50 flex items-center justify-center"
+            onClick={toggleSidebar}
+          >
+            {open ? (
+              <><ChevronLeft className="h-4 w-4 mr-2" /> Collapse</>
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
+          </Button>
         </div>
       </aside>
     </>
