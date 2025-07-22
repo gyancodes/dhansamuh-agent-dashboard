@@ -1,12 +1,41 @@
 # Dhansamuh Agent Dashboard
 
-Internal documentation for the Committee Management System dashboard application.
+A comprehensive web application for managing committee-based financial groups (ROSCAs - Rotating Savings and Credit Associations).
+
+![Dhansamuh Dashboard](public/dashboard-preview.png)
 
 ## Overview
 
-The Dhansamuh Agent Dashboard is a web-based platform for managing committee-based financial groups (ROSCAs). This documentation is intended for internal development and maintenance teams.
+The Dhansamuh Agent Dashboard is a modern web platform that enables financial agents to manage committees, track member participation, process transactions, and handle customer support requests. Built with React, TypeScript, and Supabase, it provides a robust solution for ROSCA management.
 
-## Development Setup
+## Features
+
+- **Committee Management**: Create, configure, and track financial committees
+- **Member Management**: Register members, manage profiles, and track participation
+- **Transaction Processing**: Record payments, view history, and generate reports
+- **Customer Service**: Handle support tickets with priority-based workflow
+- **Real-time Updates**: Get instant notifications on important events
+- **Dark/Light Mode**: Choose your preferred theme for better usability
+- **Responsive Design**: Works seamlessly on desktop and mobile devices
+
+## Tech Stack
+
+### Frontend
+- **Framework**: React 18.3.1 with TypeScript
+- **Build Tool**: Vite 5.4.1
+- **Routing**: React Router DOM 6.26.2
+- **State Management**: TanStack Query (React Query) + React Context
+- **UI Components**: Shadcn UI (built on Radix UI)
+- **Styling**: Tailwind CSS 3.4.11
+- **Forms**: React Hook Form with Zod validation
+
+### Backend
+- **Database**: PostgreSQL (via Supabase)
+- **Authentication**: Supabase Auth
+- **API**: Supabase REST API
+- **Real-time**: Supabase Realtime
+
+## Getting Started
 
 ### Prerequisites
 - Node.js (v18 or higher)
@@ -16,7 +45,7 @@ The Dhansamuh Agent Dashboard is a web-based platform for managing committee-bas
 
 ### Local Environment Setup
 
-1. **Clone the repository from Azure DevOps**
+1. **Clone the repository**
 ```bash
 git clone <repository-url>
 cd dhansamuh-agent-dashboard
@@ -30,8 +59,8 @@ pnpm install
 3. **Configure environment variables**
 Create `.env.local`:
 ```env
-VITE_SUPABASE_URL=<from-1password>
-VITE_SUPABASE_ANON_KEY=<from-1password>
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
 4. **Start development server**
@@ -41,172 +70,137 @@ pnpm dev
 
 The application will be available at `http://localhost:8080`
 
-## Architecture Overview
-
-### Tech Stack
-- **Frontend Framework**: React with Vite
-- **Language**: TypeScript
-- **State Management**: React Query + Context
-- **UI Components**: Shadcn UI
-- **Styling**: Tailwind CSS
-- **Backend**: Supabase
-- **Authentication**: Supabase Auth
-
-### Key Features
-- Committee management and tracking
-- Member management
-- Payment processing
-- Financial calculations
-- Real-time updates
-- Dark/Light mode
-
 ## Project Structure
 
 ```
-src/
-├── api/          # API integration functions
-├── components/   # Reusable UI components
-├── contexts/     # React contexts
-├── hooks/        # Custom hooks
-├── lib/          # Utility functions and configurations
-├── pages/        # Main page components
-├── types/        # TypeScript type definitions
-└── utils/        # Helper functions
+dhansamuh-agent-dashboard/
+├── public/                  # Static assets
+├── src/
+│   ├── api/                 # API integration functions
+│   │   ├── members.ts       # Member-related API calls
+│   │   ├── notifications.ts # Notification API
+│   │   ├── payments.ts      # Payment processing API
+│   │   ├── requests.ts      # Service request API
+│   │   ├── tickets.ts       # Support ticket API
+│   │   └── transactions.ts  # Transaction API
+│   ├── components/          # Reusable UI components
+│   │   ├── auth/            # Authentication components
+│   │   ├── committee/       # Committee-specific components
+│   │   ├── dashboard/       # Dashboard components
+│   │   ├── layout/          # Layout components
+│   │   ├── members/         # Member management components
+│   │   ├── notification/    # Notification components
+│   │   ├── payments/        # Payment components
+│   │   ├── requests/        # Request handling components
+│   │   ├── service/         # Customer service components
+│   │   ├── transactions/    # Transaction components
+│   │   ├── ui/              # Base UI components (Shadcn)
+│   │   └── utils/           # Utility components
+│   ├── contexts/            # React contexts
+│   │   ├── AuthContext.tsx  # Authentication context
+│   │   └── ThemeContext.tsx # Theme management context
+│   ├── hooks/               # Custom React hooks
+│   ├── lib/                 # Utility libraries
+│   ├── pages/               # Page components (routes)
+│   ├── types/               # TypeScript type definitions
+│   ├── App.tsx              # Main application component
+│   ├── index.css            # Global CSS and Tailwind imports
+│   └── main.tsx             # Application entry point
+├── docs/                    # Documentation
+├── .env.local               # Environment variables (not in repo)
+├── components.json          # Shadcn/ui configuration
+├── package.json             # Dependencies and scripts
+├── tailwind.config.ts       # Tailwind CSS configuration
+├── tsconfig.json            # TypeScript configuration
+└── vite.config.ts           # Vite build configuration
 ```
 
-## Core Components
+## Key Pages
 
-### Pages
-- `Index.tsx` - Dashboard overview
-- `Committee.tsx` - Committee management
-- `Members.tsx` - Member management
-- `Transactions.tsx` - Transaction history
-- `Payments.tsx` - Payment processing
-- `Service.tsx` - Customer support
-- `Profile.tsx` - User profile management
+- **Dashboard** (`/`): Overview with key metrics and recent activity
+- **Committees** (`/committee`): Committee management interface
+- **Committee Details** (`/committees/:id`): Detailed view of a specific committee
+- **Members** (`/members`): Member management interface
+- **Member Details** (`/members/:id`): Detailed view of a specific member
+- **Transactions** (`/transactions`): Transaction history and management
+- **Service** (`/service`): Customer support ticket management
+- **Requests** (`/requests`): Service request handling
+- **Notifications** (`/notifications`): System notifications
+- **Profile** (`/profile`): User profile management
 
-### Reusable Components
-- `CommitteeList` - Committee listing with filters
-- `CommitteeDetails` - Committee information display
-- `MemberList` - Member management interface
-- `PaymentHistory` - Transaction records
-- `AppLayout` - Main application layout
+## Available Scripts
 
-## Database Schema
-
-### Key Tables
-
-#### committees
-```sql
-- id: UUID (PK)
-- committee_type: varchar
-- committee_code: varchar
-- committee_name: varchar
-- monthly_instalment: numeric
-- total_member: int
-- current_month: int
-- status: enum
-```
-
-#### committee_members
-```sql
-- id: UUID (PK)
-- committee_id: UUID (FK)
-- user_id: UUID (FK)
-- payment_status: enum
-- last_payment_date: date
-```
-
-## Authentication
-
-- Protected routes using `ProtectedRoute` component
-- Role-based access control
-- Session management through Supabase
-
-## State Management
-
-- Global state: React Context (`AuthContext`, `ThemeContext`)
-- Server state: React Query
-- Local state: React useState/useReducer
-- Real-time updates: Supabase subscriptions
-
-## API Integration
-
-All API calls are made through the Supabase client (`src/lib/supabase.ts`).
-
-### Example Usage:
-```typescript
-import supabase from '@/lib/supabase';
-
-const fetchCommittees = async () => {
-  const { data, error } = await supabase
-    .from('committees')
-    .select('*');
-  if (error) throw error;
-  return data;
-};
-```
+- `pnpm dev`: Start development server
+- `pnpm build`: Production build
+- `pnpm build:dev`: Development build
+- `pnpm lint`: Run linting
+- `pnpm preview`: Preview production build
 
 ## Deployment
 
 ### Staging
 - URL: https://staging.dhansamuh.com
-- Automatic deployment on merge to `develop`
+- Automatically deployed from the `develop` branch
 
 ### Production
 - URL: https://agent.dhansamuh.com
-- Manual deployment from `main` branch
+- Manually deployed from the `main` branch
 - Requires approval from team lead
 
-## Common Issues & Solutions
+## Documentation
 
-1. **Supabase Connection Issues**
-   - Check environment variables
-   - Verify network connectivity
-   - Ensure proper authentication
+For more detailed documentation, see:
 
-2. **Build Failures**
-   - Run `pnpm clean` and reinstall dependencies
-   - Check TypeScript errors
-   - Verify import paths
-
-## Monitoring & Logging
-
-- Error tracking: Sentry
-- Analytics: Google Analytics
-- Performance monitoring: Vercel Analytics
-
-## Support & Contacts
-
-- **Technical Lead**: [Name] (name@dhansamuh.com)
-- **Backend Team**: backend@dhansamuh.com
-- **DevOps**: devops@dhansamuh.com
+- [Comprehensive Documentation](docs/documentation.md): Complete guide to the application
+- [API Documentation](docs/api.md): API endpoints and usage
+- [Component Library](docs/components.md): UI component documentation
 
 ## Development Guidelines
 
-1. **Code Style**
-   - Follow ESLint configuration
-   - Use TypeScript strictly
-   - Follow component naming conventions
+### Code Style
+- Follow ESLint configuration
+- Use TypeScript strictly
+- Follow component naming conventions
 
-2. **Git Workflow**
-   - Branch naming: feature/, bugfix/, hotfix/
-   - Commit message format: [type]: description
-   - Required reviews: 1 team member
+### Git Workflow
+- Branch naming: feature/, bugfix/, hotfix/, refactor/, docs/
+- Commit message format: [type]: description
+- Required reviews: 1 team member
 
-3. **Testing**
-   - Write unit tests for utilities
-   - Test components in isolation
-   - Run E2E tests before deployment
+### Performance Optimization
+- Use React's memoization hooks (useMemo, useCallback)
+- Avoid unnecessary re-renders
+- Use proper dependency arrays in hooks
+- Implement virtualization for long lists
 
-## Security Considerations
+## Troubleshooting
 
-- Never commit environment variables
-- Use proper role-based access
-- Validate all user inputs
-- Follow OWASP security guidelines
+### Common Issues
+
+1. **Authentication Issues**
+   - Check Supabase URL and anon key in `.env.local`
+   - Verify user exists in Supabase Auth
+   - Check browser console for auth errors
+
+2. **API Connection Issues**
+   - Verify Supabase connection
+   - Check network tab for failed requests
+   - Ensure correct API endpoints
+
+3. **Build Failures**
+   - Run `pnpm lint` to identify issues
+   - Check TypeScript errors with `tsc --noEmit`
+   - Clear node_modules and reinstall dependencies
+
+## Support & Contact
+
+For questions or support, contact:
+- Email: tech@dhansamuh.com
+
+## License
+
+Proprietary - All rights reserved
 
 ---
 
-Last updated: [Current Date]
-Contact: tech@dhansamuh.com
+Last updated: July 22, 2025
