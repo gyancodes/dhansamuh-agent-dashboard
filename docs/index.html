@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhansamuh Agent Dashboard Documentation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Dhansamuh</h1>
+                <p>Agent Dashboard</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#introduction">Introduction</a></li>
+                    <li><a href="#getting-started">Getting Started</a></li>
+                    <li><a href="#architecture-overview">Architecture Overview</a></li>
+                    <li><a href="#project-structure">Project Structure</a></li>
+                    <li><a href="#core-features">Core Features</a></li>
+                    <li><a href="#authentication-authorization">Authentication & Authorization</a></li>
+                    <li><a href="#data-models">Data Models</a></li>
+                    <li><a href="#api-integration">API Integration</a></li>
+                    <li><a href="#ui-components">UI Components</a></li>
+                    <li><a href="#state-management">State Management</a></li>
+                    <li><a href="#routing">Routing</a></li>
+                    <li><a href="#styling-theming">Styling & Theming</a></li>
+                    <li><a href="#development-workflow">Development Workflow</a></li>
+                    <li><a href="#deployment">Deployment</a></li>
+                    <li><a href="#troubleshooting">Troubleshooting</a></li>
+                    <li><a href="#best-practices">Best Practices</a></li>
+                </ul>
+            </nav>
+        </aside>
+        <main class="content">
+            <header class="content-header">
+                <h1>Dhansamuh Agent Dashboard</h1>
+                <p>Comprehensive Documentation</p>
+            </header>
+
+            <section id="introduction" class="section">
+                <h2>Introduction</h2>
+                <p>The <strong>Dhansamuh Agent Dashboard</strong> is a web-based platform for managing committee-based financial groups (ROSCAs - Rotating Savings and Credit Associations). It provides agents with tools to manage committees, members, transactions, and customer service requests.</p>
+                
+                <h3>Purpose</h3>
+                <p>This dashboard enables agents to:</p>
+                <ul>
+                    <li>Create and manage financial committees</li>
+                    <li>Track member participation and payments</li>
+                    <li>Process financial transactions</li>
+                    <li>Handle customer support tickets</li>
+                    <li>Monitor financial performance</li>
+                </ul>
+
+                <h3>Target Users</h3>
+                <ul>
+                    <li>Financial agents</li>
+                    <li>Committee administrators</li>
+                    <li>Customer support representatives</li>
+                    <li>Financial managers</li>
+                </ul>
+            </section>
+
+            <section id="getting-started" class="section">
+                <h2>Getting Started</h2>
+                
+                <h3>Prerequisites</h3>
+                <ul>
+                    <li><strong>Node.js</strong>: v18 or higher</li>
+                    <li><strong>Package Manager</strong>: pnpm (preferred) or npm</li>
+                    <li><strong>IDE</strong>: Visual Studio Code (recommended)</li>
+                    <li><strong>Supabase Account</strong>: For backend services</li>
+                </ul>
+
+                <h3>Installation</h3>
+                <div class="code-block">
+                    <pre><code># Clone the repository
+git clone &lt;repository-url&gt;
+cd dhansamuh-agent-dashboard
+
+# Install dependencies
+pnpm install
+
+# Create .env.local file with:
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+
+# Start development server
+pnpm dev</code></pre>
+                </div>
+                <p>The application will be available at <code>http://localhost:8080</code></p>
+
+                <h3>First-time Setup</h3>
+                <ol>
+                    <li><strong>Login</strong>: Use your provided credentials to log in</li>
+                    <li><strong>Dashboard Overview</strong>: Familiarize yourself with the main dashboard</li>
+                    <li><strong>Navigation</strong>: Use the sidebar to access different sections</li>
+                </ol>
+            </section>
+
+            <section id="architecture-overview" class="section">
+                <h2>Architecture Overview</h2>
+                
+                <h3>Tech Stack</h3>
+                <div class="grid-2">
+                    <div>
+                        <h4>Frontend</h4>
+                        <ul>
+                            <li><strong>Framework</strong>: React 18.3.1 with TypeScript</li>
+                            <li><strong>Build Tool</strong>: Vite 5.4.1</li>
+                            <li><strong>Routing</strong>: React Router DOM 6.26.2</li>
+                            <li><strong>State Management</strong>: React Query + React Context</li>
+                            <li><strong>UI Components</strong>: Shadcn UI (built on Radix UI)</li>
+                            <li><strong>Styling</strong>: Tailwind CSS 3.4.11</li>
+                            <li><strong>Forms</strong>: React Hook Form with Zod validation</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>Backend</h4>
+                        <ul>
+                            <li><strong>Database</strong>: PostgreSQL (via Supabase)</li>
+                            <li><strong>Authentication</strong>: Supabase Auth</li>
+                            <li><strong>API</strong>: Supabase REST API</li>
+                            <li><strong>Real-time</strong>: Supabase Realtime</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Key Design Patterns</h3>
+                <ol>
+                    <li><strong>Component-Based Architecture</strong>: Modular UI components</li>
+                    <li><strong>Container/Presentational Pattern</strong>: Separation of data and presentation</li>
+                    <li><strong>Context API</strong>: For global state management</li>
+                    <li><strong>Custom Hooks</strong>: For reusable logic</li>
+                    <li><strong>Render Props</strong>: For component composition</li>
+                </ol>
+            </section>
+
+            <section id="project-structure" class="section">
+                <h2>Project Structure</h2>
+                
+                <div class="code-block">
+                    <pre><code>dhansamuh-agent-dashboard/
+├── public/                  # Static assets
+├── src/
+│   ├── api/                 # API integration functions
+│   ├── components/          # Reusable UI components
+│   │   ├── auth/            # Authentication components
+│   │   ├── committee/       # Committee-specific components
+│   │   ├── dashboard/       # Dashboard components
+│   │   ├── layout/          # Layout components
+│   │   ├── members/         # Member management components
+│   │   ├── notification/    # Notification components
+│   │   ├── payments/        # Payment components
+│   │   ├── requests/        # Request handling components
+│   │   ├── service/         # Customer service components
+│   │   ├── transactions/    # Transaction components
+│   │   ├── ui/              # Base UI components (Shadcn)
+│   │   └── utils/           # Utility components
+│   ├── contexts/            # React contexts
+│   ├── hooks/               # Custom React hooks
+│   ├── lib/                 # Utility libraries
+│   ├── pages/               # Page components (routes)
+│   ├── types/               # TypeScript type definitions
+│   ├── App.tsx              # Main application component
+│   ├── index.css            # Global CSS and Tailwind imports
+│   └── main.tsx             # Application entry point
+├── .env.local               # Environment variables (not in repo)
+├── components.json          # Shadcn/ui configuration
+├── package.json             # Dependencies and scripts
+├── tailwind.config.ts       # Tailwind CSS configuration
+├── tsconfig.json            # TypeScript configuration
+└── vite.config.ts           # Vite build configuration</code></pre>
+                </div>
+
+                <h3>Key Directories Explained</h3>
+                
+                <h4><code>/src/api</code></h4>
+                <p>Contains all API integration functions organized by domain. Each file corresponds to a specific data entity and contains functions for CRUD operations.</p>
+                
+                <h4><code>/src/components</code></h4>
+                <p>Houses all React components, organized by feature domain. The <code>ui</code> subdirectory contains base UI components from Shadcn UI.</p>
+                
+                <h4><code>/src/contexts</code></h4>
+                <p>Contains React context providers for global state management.</p>
+                
+                <h4><code>/src/hooks</code></h4>
+                <p>Custom React hooks for reusable logic across components.</p>
+                
+                <h4><code>/src/pages</code></h4>
+                <p>Top-level page components that correspond to routes in the application.</p>
+                
+                <h4><code>/src/types</code></h4>
+                <p>TypeScript type definitions for all data models used in the application.</p>
+            </section>
+
+            <section id="core-features" class="section">
+                <h2>Core Features</h2>
+                
+                <div class="feature-card">
+                    <h3>1. Dashboard Overview</h3>
+                    <p>The dashboard provides a comprehensive overview of the system's status and key metrics.</p>
+                    <h4>Key Components:</h4>
+                    <ul>
+                        <li>Summary statistics (committees, members, transactions)</li>
+                        <li>Recent activity feed</li>
+                        <li>Quick action buttons</li>
+                        <li>Performance charts</li>
+                    </ul>
+                    <h4>Implementation:</h4>
+                    <ul>
+                        <li>Located in <code>src/pages/Index.tsx</code></li>
+                        <li>Uses <code>DashboardPage</code> component from <code>src/components/dashboard/DashboardPage.tsx</code></li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h3>2. Committee Management</h3>
+                    <p>Allows agents to create, view, and manage financial committees.</p>
+                    <h4>Key Features:</h4>
+                    <ul>
+                        <li>Committee creation and configuration</li>
+                        <li>Member assignment</li>
+                        <li>Financial tracking</li>
+                        <li>Status management</li>
+                    </ul>
+                    <h4>Implementation:</h4>
+                    <ul>
+                        <li>Main page: <code>src/pages/Committee.tsx</code></li>
+                        <li>Detail view: <code>src/pages/CommitteeDetails.tsx</code></li>
+                        <li>Components in <code>src/components/committee/</code></li>
+                        <li>Data model in <code>src/types/committee.ts</code></li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h3>3. Member Management</h3>
+                    <p>Provides tools for managing committee members.</p>
+                    <h4>Key Features:</h4>
+                    <ul>
+                        <li>Member registration</li>
+                        <li>Profile management</li>
+                        <li>Committee assignment</li>
+                        <li>Activity tracking</li>
+                    </ul>
+                    <h4>Implementation:</h4>
+                    <ul>
+                        <li>Main page: <code>src/pages/Members.tsx</code></li>
+                        <li>Detail view: <code>src/pages/MemberDetail.tsx</code></li>
+                        <li>Components in <code>src/components/members/</code></li>
+                        <li>Data model in <code>src/types/member.ts</code></li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h3>4. Transaction Processing</h3>
+                    <p>Handles financial transactions within the system.</p>
+                    <h4>Key Features:</h4>
+                    <ul>
+                        <li>Payment recording</li>
+                        <li>Transaction history</li>
+                        <li>Financial reporting</li>
+                        <li>Payment verification</li>
+                    </ul>
+                    <h4>Implementation:</h4>
+                    <ul>
+                        <li>Main page: <code>src/pages/Transactions.tsx</code></li>
+                        <li>Components in <code>src/components/transactions/</code></li>
+                        <li>Data model in <code>src/types/transaction.ts</code></li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h3>5. Customer Service</h3>
+                    <p>Manages support tickets and customer inquiries.</p>
+                    <h4>Key Features:</h4>
+                    <ul>
+                        <li>Ticket creation and tracking</li>
+                        <li>Status management</li>
+                        <li>Communication thread</li>
+                        <li>Priority handling</li>
+                    </ul>
+                    <h4>Implementation:</h4>
+                    <ul>
+                        <li>Main page: <code>src/pages/Service.tsx</code></li>
+                        <li>Components in <code>src/components/service/</code></li>
+                        <li>Key component: <code>TicketDetail.tsx</code> for viewing and managing individual tickets</li>
+                        <li>Data model in <code>src/types/ticket.ts</code></li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Additional sections would continue here -->
+            
+            <footer class="content-footer">
+                <p>Last Updated: July 22, 2025</p>
+                <p>Contact: <a href="mailto:tech@dhansamuh.com">tech@dhansamuh.com</a></p>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Simple script to highlight the current section in the sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.sidebar-nav a');
+            
+            window.addEventListener('scroll', function() {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (pageYOffset >= (sectionTop - 150)) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').substring(1) === current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
